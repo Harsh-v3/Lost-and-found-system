@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SISTC Lost and Found Management System</title>
+
+<style>
+/* ---------- GLOBAL STYLES ---------- */
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f2f4f7;
+}
+
+header {
+  background: #002b5c;
+  color: white;
+  padding: 15px;
+}
+
+header h1 {
+  margin: 0;
+}
+
+nav a {
+  color: white;
+  margin-right: 15px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+section {
+  display: none;
+  padding: 20px;
+}
+
+section.active {
+  display: block;
+}
+
+form {
+  max-width: 420px;
+  background: white;
+  padding: 20px;
+  border-radius: 6px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+input, textarea, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 10px;
+}
+
+button {
+  background: #004080;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #002b5c;
+}
+
+.card {
+  background: white;
+  padding: 10px;
+  margin-top: 10px;
+  border-left: 5px solid #002b5c;
+}
+
+footer {
+  text-align: center;
+  padding: 10px;
+  background: #002b5c;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SISTC Lost & Found Management System</h1>
+  <nav>
+    <a onclick="showSection('home')">Home</a>
+    <a onclick="showSection('lost')">Report Lost</a>
+    <a onclick="showSection('found')">Report Found</a>
+    <a onclick="showSection('search')">Search Items</a>
+  </nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <h2>Welcome</h2>
+  <p>This system allows SISTC students and staff to report, search, and recover lost or found items efficiently.</p>
+</section>
+
+<!-- REPORT LOST -->
+<section id="lost">
+  <h2>Report Lost Item</h2>
+  <form onsubmit="saveLost(event)">
+    <input type="text" id="lostName" placeholder="Item Name" required>
+    <textarea id="lostDesc" placeholder="Description" required></textarea>
+    <input type="date" id="lostDate" required>
+    <button type="submit">Submit</button>
+    <p id="lostMsg"></p>
+  </form>
+</section>
+
+<!-- REPORT FOUND -->
+<section id="found">
+  <h2>Report Found Item</h2>
+  <form onsubmit="saveFound(event)">
+    <input type="text" id="foundName" placeholder="Item Name" required>
+    <input type="text" id="foundLocation" placeholder="Location Found" required>
+    <button type="submit">Submit</button>
+    <p id="foundMsg"></p>
+  </form>
+</section>
+
+<!-- SEARCH -->
+<section id="search">
+  <h2>Search Lost & Found Items</h2>
+  <input type="text" id="searchInput" placeholder="Search by item name" onkeyup="searchItems()">
+  <div id="results"></div>
+</section>
+
+<footer>
+  © SISTC | Academic Front-End Prototype
+</footer>
+
+<script>
+/* ---------- NAVIGATION ---------- */
+function showSection(id) {
+  document.querySelectorAll("section").forEach(sec => sec.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+/* ---------- DATA STORAGE ---------- */
+function getItems() {
+  return JSON.parse(localStorage.getItem("items")) || [];
+}
+
+function saveItems(items) {
+  localStorage.setItem("items", JSON.stringify(items));
+}
+
+/* ---------- LOST ITEM ---------- */
+function saveLost(e) {
+  e.preventDefault();
+
+  const item = {
+    type: "Lost",
+    name: lostName.value,
+    description: lostDesc.value,
+    date: lostDate.value
+  };
+
+  const items = getItems();
+  items.push(item);
+  saveItems(items);
+
+  document.getElementById("lostMsg").innerText = "Lost item reported successfully.";
+  e.target.reset();
+}
+
+/* ---------- FOUND ITEM ---------- */
+function saveFound(e) {
+  e.preventDefault();
+
+  const item = {
+    type: "Found",
+    name: foundName.value,
+    location: foundLocation.value
+  };
+
+  const items = getItems();
+  items.push(item);
+  saveItems(items);
+
+  document.getElementById("foundMsg").innerText = "Found item reported successfully.";
+  e.target.reset();
+}
+
+/* ---------- SEARCH ---------- */
+function searchItems() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const items = getItems();
+  const results = document.getElementById("results");
+
+  results.innerHTML = "";
+
+  items.filter(item => item.name.toLowerCase().includes(term))
+       .forEach(item => {
+         results.innerHTML += `
+           <div class="card">
+             <strong>${item.type}</strong><br>
+             Item: ${item.name}
+           </div>
+         `;
+       });
+}
+</script>
+
+</body>
+</html>
